@@ -28,6 +28,8 @@ import (
 func main() {
 	env.Load()
 
+	log.Info().Str("app-name", config.AppName).Bool("version", env.IsProduction()).Msg("starting application")
+
 	appconfig := config.Instance()
 
 	log.SetAppName(config.AppName)
