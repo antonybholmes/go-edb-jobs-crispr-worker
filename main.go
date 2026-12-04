@@ -30,7 +30,7 @@ func main() {
 
 	log.Info().Str("app-name", config.AppName).Bool("production", env.IsProduction()).Msg("starting application")
 
-	appconfig := config.Instance()
+	appconfig := config.Load()
 
 	log.SetAppName(config.AppName)
 

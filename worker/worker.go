@@ -28,7 +28,7 @@ func ProcessFile(ctx context.Context,
 
 	log.Info().Str("jobId", job.ID).Str("localPath", inputPaths[0]).Msg("Processing local file")
 
-	outputPath := filepath.Join(workDir, "test.txt")
+	outputPath := filepath.Join(workDir, "crispr.txt")
 
 	// Run the shell command
 	cmd := exec.Command("python", TestPythonScript, "--file="+localPath, "--out="+outputPath)
