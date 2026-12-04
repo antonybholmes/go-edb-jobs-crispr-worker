@@ -11,10 +11,10 @@ output_file = args.out
 
 # Implement the actual processing logic here
 # For now, just copy the input file to the output file
-#import shutil
+# import shutil
 
-#shutil.copy(input_file, output_file)
+# shutil.copy(input_file, output_file)
 
 # write test into file
 with open(output_file, "w") as f:
-    f.write("test")
+    f.write("crispr")
