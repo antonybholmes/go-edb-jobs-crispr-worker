@@ -70,7 +70,7 @@ func main() {
 	s3Client := s3.NewFromConfig(awsCfg)
 
 	// Create the S3 store for job file uploads.
-	s3Store := awsweb.NewS3Store(s3Client, appconfig.AWS.S3.Buckets.Jobs)
+	s3Store := awsweb.NewS3Store(s3Client, appconfig.AWS.S3.Bucket.Name)
 
 	// For storing job specific data
 	s3JobStore := awsjobs.NewS3JobStore(s3Store)
@@ -82,7 +82,7 @@ func main() {
 	workerDbStore := dbjobs.NewPostgresWorkerStore(dbStore)
 
 	cloudFrontStore := awsweb.NewCloudFrontStore(
-		appconfig.Jobs.Domain,
+		appconfig.AWS.CloudFront.Domain,
 		appconfig.AWS.CloudFront.Jobs.KeyPairID,
 		appconfig.AWS.CloudFront.Jobs.PrivateRSAKey,
 	)
