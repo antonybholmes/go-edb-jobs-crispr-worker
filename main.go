@@ -104,8 +104,9 @@ func main() {
 
 	// Monitor run job queue to run jobs
 	wg.Go(func() {
-		sqsConsumer, err := awsweb.NewSQSConsumer(sqsClient,
-			appconfig.AWS.SQS.URLs.Jobs.Worker,
+		sqsStore := awsweb.NewSQSStore(sqsClient, appconfig.AWS.SQS.URLs.Jobs.Worker)
+
+		sqsConsumer, err := awsweb.NewSQSConsumer(sqsStore,
 			appconfig.AWS.SQS.Threads,
 			appconfig.AWS.SQS.WaitTimeSecs,
 			appconfig.AWS.SQS.MaxReceiveCount,
