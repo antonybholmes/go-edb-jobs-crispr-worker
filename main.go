@@ -76,7 +76,7 @@ func main() {
 	s3Store := awsweb.NewS3Store(s3Client, appconfig.AWS.S3.Bucket.Name)
 
 	// For storing job specific data
-	s3JobStore := awsjobs.NewS3JobStore(s3Store)
+	s3JobStore := awsjobs.NewS3JobStore(s3Store, "jobs")
 
 	// For notifying the job processing queue of new submissions.
 	userS3DBStore := s3db.NewUserS3DBStore(pool)
