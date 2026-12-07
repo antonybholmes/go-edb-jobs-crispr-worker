@@ -10,9 +10,10 @@ import (
 	dbjobs "github.com/antonybholmes/go-jobs/db"
 	"github.com/antonybholmes/go-jobs/handlers"
 
-	awsmail "github.com/antonybholmes/go-mail/aws"
-
 	"sync"
+
+	awsmail "github.com/antonybholmes/go-mail/aws"
+	s3db "github.com/antonybholmes/go-users/db/s3"
 
 	awsjobs "github.com/antonybholmes/go-jobs/aws"
 	"github.com/antonybholmes/go-sys/env"
@@ -78,8 +79,8 @@ func main() {
 	s3JobStore := awsjobs.NewS3JobStore(s3Store)
 
 	// For notifying the job processing queue of new submissions.
-
-	dbStore := dbjobs.NewPostgresStore(pool)
+	userS3DBStore := s3db.NewUserS3DBStore(pool)
+	dbStore := dbjobs.NewPostgresStore(userS3DBStore)
 
 	workerDbStore := dbjobs.NewPostgresWorkerStore(dbStore)
 
@@ -123,6 +124,7 @@ func main() {
 			workerDbStore,
 			cloudFrontStore,
 			emailQueue,
+			"jobs",
 			appconfig.Files.TmpDir,
 		)
 

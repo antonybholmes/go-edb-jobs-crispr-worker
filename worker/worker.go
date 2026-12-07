@@ -21,8 +21,8 @@ func ProcessFile(ctx context.Context,
 	inputPaths []string) ([]string, error) {
 	// process the downloaded local file
 
-	// simulate time wait 1 minute
-	time.Sleep(time.Minute)
+	// simulate time wait 10 seconds
+	time.Sleep(time.Second * 10)
 
 	localPath := inputPaths[0]
 

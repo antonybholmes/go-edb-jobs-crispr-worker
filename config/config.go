@@ -19,6 +19,7 @@ type AppConfig struct {
 		S3 struct {
 			Bucket struct {
 				Name   string `yaml:"name"`
+				Prefix string `yaml:"prefix"`
 				Region string `yaml:"region"`
 			} `yaml:"bucket"`
 		} `yaml:"s3"`
@@ -100,15 +101,15 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	ssmDbSettingsStore := aws.NewSSMSettingsStore(ssmDbStore)
 
-	cfg.App.DatabaseURL, err = ssmDbSettingsStore.GetAutoSecureSetting(ctx, "/databases/jobs/url")
+	cfg.App.DatabaseURL, err = ssmDbSettingsStore.GetAutoSecureSetting(ctx, "/databases/edb/url") //ssmDbSettingsStore.GetAutoSecureSetting(ctx, "/databases/jobs/url")
 	if err != nil {
 		log.Fatal().Msgf("failed to get database URL: %v", err)
 		os.Exit(1)
 	}
 
-	ssmStore := aws.NewSSMStore(ssmClient, "/edb-jobs-service")
+	ssmJobsStore := aws.NewSSMStore(ssmClient, "/edb-jobs-service")
 
-	ssmSettingsStore := aws.NewSSMSettingsStore(ssmStore)
+	ssmSettingsStore := aws.NewSSMSettingsStore(ssmJobsStore)
 
 	cfg.AWS.CloudFront.Jobs.KeyPairID, err =
 		ssmSettingsStore.GetSecureSetting(ctx, "/cloudfront/jobs/key-pair-id")
@@ -121,7 +122,7 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 	// Load EC keys
 	//
 
-	ssmKeyStore := awsauth.NewSSMKeyStore(ssmStore)
+	ssmKeyStore := awsauth.NewSSMKeyStore(ssmJobsStore)
 
 	log.Debug().Msgf("Loading SSM key store: %s", ssmKeyStore.Prefix())
 
