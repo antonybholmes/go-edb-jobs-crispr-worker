@@ -110,11 +110,13 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	ssmSettingsStore := aws.NewSSMSettingsStore(ssmStore)
 
-	cfg.AWS.CloudFront.Jobs.KeyPairID, err = ssmSettingsStore.GetSecureSetting(ctx, "/cloudfront/jobs/key-pair-id") // env.EnvOrMust("AWS_CLOUDFRONT_JOBS_KEY_PAIR_ID", cfg.AWS.CloudFront.Jobs.KeyPairID)
+	cfg.AWS.CloudFront.Jobs.KeyPairID, err =
+		ssmSettingsStore.GetSecureSetting(ctx, "/cloudfront/jobs/key-pair-id")
 	if err != nil {
 		log.Fatal().Msgf("failed to get CloudFront key pair ID: %v", err)
 		os.Exit(1)
 	}
+
 	//
 	// Load EC keys
 	//
@@ -123,8 +125,9 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	log.Debug().Msgf("Loading SSM key store: %s", ssmKeyStore.Prefix())
 
-	cfg.AWS.CloudFront.Jobs.PrivateRSAKey, err = ssmKeyStore.GetPrivatePEM(ctx, "/cloudfront/jobs/jobs.rsa.private.pem")
-	//auth.LoadPrivatePEM("cloudfront.rsa.private.pem")
+	cfg.AWS.CloudFront.Jobs.PrivateRSAKey, err =
+		ssmKeyStore.GetPrivatePEM(ctx, "/cloudfront/jobs/jobs.rsa.private.pem")
+
 	if err != nil {
 		log.Fatal().Msgf("%s", err)
 	}
