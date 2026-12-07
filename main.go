@@ -18,6 +18,7 @@ import (
 	awsjobs "github.com/antonybholmes/go-jobs/aws"
 	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/log"
+	awsusers "github.com/antonybholmes/go-users/aws"
 	awsweb "github.com/antonybholmes/go-web/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -76,7 +77,8 @@ func main() {
 	s3Store := awsweb.NewS3Store(s3Client, appconfig.AWS.S3.Bucket.Name)
 
 	// For storing job specific data
-	s3JobStore := awsjobs.NewS3JobStore(s3Store, "jobs")
+	s3ObjectStore := awsusers.NewS3ObjectStore(s3Store, "jobs")
+	s3JobStore := awsjobs.NewS3JobStore(s3ObjectStore)
 
 	// For notifying the job processing queue of new submissions.
 	userS3DBStore := s3db.NewUserS3DBStore(pool)
@@ -119,7 +121,7 @@ func main() {
 			log.Fatal().Msgf("configure SQS consumer: %v", err)
 		}
 
-		processor := local.NewLocalFileJobProcessor(s3Store,
+		processor := local.NewLocalFileJobProcessor(s3ObjectStore,
 			s3JobStore,
 			workerDbStore,
 			cloudFrontStore,

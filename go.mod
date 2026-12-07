@@ -16,6 +16,7 @@ require (
 	github.com/antonybholmes/go-jobs v0.0.0
 	github.com/antonybholmes/go-mail v0.0.0-20261125164451-a8df5315d712
 	github.com/antonybholmes/go-sys v0.0.0-20261206224317-819a030439bd
+	github.com/antonybholmes/go-users v0.0.0-20261206021821-8375f88c8dc3
 	github.com/antonybholmes/go-web v0.0.0-20261207000443-76aa8e19c83a
 	github.com/aws/aws-sdk-go-v2/config v1.33.23
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
@@ -27,7 +28,6 @@ require (
 
 require (
 	github.com/MicahParks/jwkset v0.12.0 // indirect
-	github.com/antonybholmes/go-users v0.0.0-20261206021821-8375f88c8dc3 // indirect
 	github.com/aws/aws-sdk-go-v2 v1.49.0 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.29 // indirect
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.5 // indirect
