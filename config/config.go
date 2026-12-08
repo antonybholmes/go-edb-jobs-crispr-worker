@@ -17,12 +17,8 @@ import (
 type AppConfig struct {
 	AWS struct {
 		S3 struct {
-			Bucket struct {
-				Name   string `yaml:"name"`
-				Prefix string `yaml:"prefix"`
-				Region string `yaml:"region"`
-			} `yaml:"bucket"`
-		} `yaml:"s3"`
+			Bucket aws.S3Bucket `yaml:"-"`
+		} `yaml:"-"`
 		CloudFront struct {
 			Jobs struct {
 				Domain        string        `yaml:"domain"`
@@ -33,9 +29,16 @@ type AppConfig struct {
 		SQS struct {
 			URLs struct {
 				Mail string `yaml:"mail"`
-				Jobs struct {
-					Worker string `yaml:"worker"`
-				} `yaml:"jobs"`
+				Dev  struct {
+					Jobs struct {
+						Worker string `yaml:"worker"`
+					} `yaml:"jobs"`
+				} `yaml:"dev"`
+				Prod struct {
+					Jobs struct {
+						Worker string `yaml:"worker"`
+					} `yaml:"jobs"`
+				} `yaml:"prod"`
 			} `yaml:"urls"`
 			Threads         int `yaml:"threads"`
 			WaitTimeSecs    int `yaml:"waitTimeSecs"`
@@ -110,6 +113,12 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 	ssmJobsStore := aws.NewSSMStore(ssmClient, "/edb-jobs-service")
 
 	ssmSettingsStore := aws.NewSSMSettingsStore(ssmJobsStore)
+
+	err = ssmSettingsStore.GetJsonSetting(ctx, "/s3/jobs/bucket", aws.ParameterModeNone, &cfg.AWS.S3.Bucket)
+	if err != nil {
+		log.Fatal().Msgf("failed to get S3 bucket from SSM: %v", err)
+		os.Exit(1)
+	}
 
 	cfg.AWS.CloudFront.Jobs.KeyPairID, err =
 		ssmSettingsStore.GetSecureSetting(ctx, "/cloudfront/jobs/key-pair-id")
