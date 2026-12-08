@@ -28,7 +28,7 @@ type AppConfig struct {
 		} `yaml:"cloudfront"`
 		SQS struct {
 			URLs struct {
-				Mail string `yaml:"mail"`
+				Mail string `yaml:"-"`
 				Dev  struct {
 					Jobs struct {
 						Worker string `yaml:"worker"`
@@ -104,28 +104,21 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	ssmDbSettingsStore := aws.NewSSMSettingsStore(ssmDbStore)
 
-	cfg.App.DatabaseURL, err = ssmDbSettingsStore.GetAutoSecureSetting(ctx, "/databases/edb/url") //ssmDbSettingsStore.GetAutoSecureSetting(ctx, "/databases/jobs/url")
-	if err != nil {
-		log.Fatal().Msgf("failed to get database URL: %v", err)
-		os.Exit(1)
-	}
+	cfg.App.DatabaseURL = ssmDbSettingsStore.GetSecureAutoSetting(ctx, "/databases/edb/url") //ssmDbSettingsStore.GetAutoSecureSetting(ctx, "/databases/jobs/url")
 
 	ssmJobsStore := aws.NewSSMStore(ssmClient, "/edb-jobs-service")
 
 	ssmSettingsStore := aws.NewSSMSettingsStore(ssmJobsStore)
 
-	err = ssmSettingsStore.GetJsonSetting(ctx, "/s3/jobs/bucket", aws.ParameterModeNone, &cfg.AWS.S3.Bucket)
-	if err != nil {
-		log.Fatal().Msgf("failed to get S3 bucket from SSM: %v", err)
-		os.Exit(1)
-	}
+	ssmSettingsStore.GetJsonSetting(ctx, "/s3/jobs/bucket", aws.ParameterModeNone, &cfg.AWS.S3.Bucket)
 
-	cfg.AWS.CloudFront.Jobs.KeyPairID, err =
+	cfg.AWS.CloudFront.Jobs.KeyPairID =
 		ssmSettingsStore.GetSecureSetting(ctx, "/cloudfront/jobs/key-pair-id")
-	if err != nil {
-		log.Fatal().Msgf("failed to get CloudFront key pair ID: %v", err)
-		os.Exit(1)
-	}
+
+	ssmMailStore := aws.NewSSMStore(ssmClient, "/edb-mail-service")
+	ssmMailSettingsStore := aws.NewSSMSettingsStore(ssmMailStore)
+
+	cfg.AWS.SQS.URLs.Mail = ssmMailSettingsStore.GetSecureAutoSetting(ctx, "/aws/sqs/urls/mail")
 
 	//
 	// Load EC keys
@@ -135,12 +128,8 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	log.Debug().Msgf("Loading SSM key store: %s", ssmKeyStore.Prefix())
 
-	cfg.AWS.CloudFront.Jobs.PrivateRSAKey, err =
+	cfg.AWS.CloudFront.Jobs.PrivateRSAKey =
 		ssmKeyStore.GetPrivatePEM(ctx, "/cloudfront/jobs/jobs.rsa.private.pem")
-
-	if err != nil {
-		log.Fatal().Msgf("%s", err)
-	}
 
 	return &cfg
 }
