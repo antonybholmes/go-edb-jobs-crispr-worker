@@ -5,10 +5,10 @@ import (
 
 	"github.com/antonybholmes/go-edb-jobs-crispr-worker/config"
 	"github.com/antonybholmes/go-edb-jobs-crispr-worker/worker"
-	"github.com/antonybholmes/go-jobs/local"
-
 	dbjobs "github.com/antonybholmes/go-jobs/db"
 	"github.com/antonybholmes/go-jobs/handlers"
+	"github.com/antonybholmes/go-jobs/local"
+	userdb "github.com/antonybholmes/go-users/db"
 
 	"sync"
 
@@ -81,7 +81,9 @@ func main() {
 	s3JobStore := awsjobs.NewS3JobStore(s3ObjectStore)
 
 	// For notifying the job processing queue of new submissions.
-	userS3DBStore := awsdb.NewUserS3DBStore(pool, &appconfig.AWS.S3.Bucket)
+
+	userFileDBStore := userdb.NewUserFileDBStore(pool)
+	userS3DBStore := awsdb.NewUserS3DBStore(userFileDBStore, &appconfig.AWS.S3.Bucket)
 	dbStore := dbjobs.NewPostgresStore(userS3DBStore)
 
 	workerDbStore := dbjobs.NewPostgresWorkerStore(dbStore)
