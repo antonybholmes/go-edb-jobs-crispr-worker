@@ -7,7 +7,7 @@ import (
 	"github.com/antonybholmes/go-edb-jobs-crispr-worker/worker"
 	dbjobs "github.com/antonybholmes/go-jobs/db"
 	"github.com/antonybholmes/go-jobs/handlers"
-	"github.com/antonybholmes/go-jobs/local"
+
 	userdb "github.com/antonybholmes/go-users/db"
 	userfiles "github.com/antonybholmes/go-users/files"
 
@@ -86,7 +86,7 @@ func main() {
 	userS3DBStore := awsdb.NewUserS3DBStore(userFileDBStore, &appconfig.AWS.S3.Bucket)
 	dbStore := dbjobs.NewPostgresStore(userS3DBStore)
 
-	workerDbStore := dbjobs.NewPostgresWorkerStore(dbStore)
+	//workerDbStore := dbjobs.NewPostgresStore(dbStore)
 
 	cloudFrontStore := awsweb.NewCloudFrontStore(
 		appconfig.AWS.CloudFront.Jobs.Domain,
@@ -124,9 +124,9 @@ func main() {
 			log.Fatal().Msgf("configure SQS consumer: %v", err)
 		}
 
-		processor := local.NewLocalFileJobProcessor(s3ObjectStore,
+		processor := handlers.NewLocalFileJobProcessor(s3ObjectStore,
 			s3JobStore,
-			workerDbStore,
+			dbStore,
 			cloudFrontStore,
 			emailQueue,
 			"jobs",
