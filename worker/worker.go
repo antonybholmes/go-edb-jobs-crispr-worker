@@ -24,6 +24,11 @@ func ProcessFile(ctx context.Context,
 	// simulate time wait 10 seconds
 	time.Sleep(time.Second * 10)
 
+	// if true {
+	// 	log.Debug().Msgf("error test")
+	// 	return nil, fmt.Errorf("error test")
+	// }
+
 	localPath := inputPaths[0]
 
 	log.Info().Str("jobId", job.ID.String()).Str("localPath", inputPaths[0]).Msg("Processing local file")
