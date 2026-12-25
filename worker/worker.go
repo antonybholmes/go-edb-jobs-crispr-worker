@@ -37,8 +37,8 @@ func ProcessFile(ctx context.Context,
 
 	// Run the shell command
 	cmd := exec.Command("python", TestPythonScript, "--file="+localPath, "--out="+outputPath)
-	err := cmd.Run()
-	if err != nil {
+
+	if err := cmd.Run(); err != nil {
 		log.Error().Str("jobId", job.ID.String()).Err(err).Msg("Failed to run shell command")
 		return nil, err
 	}
