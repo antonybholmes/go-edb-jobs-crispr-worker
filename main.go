@@ -8,6 +8,7 @@ import (
 	dbjobs "github.com/antonybholmes/go-jobs/db"
 	"github.com/antonybholmes/go-jobs/handlers"
 
+	mailstore "github.com/antonybholmes/go-mail/store"
 	userfiles "github.com/antonybholmes/go-users/files"
 
 	"sync"
@@ -76,6 +77,8 @@ func main() {
 		webforms.MustParseEmailAddress(appconfig.App.Email.From),
 		appconfig.AWS.SQS.URLs.Mail)
 
+	mailstore.Init(emailQueue)
+
 	s3Client := s3.NewFromConfig(awsCfg)
 
 	// Create the S3 store for job file uploads.
@@ -133,7 +136,6 @@ func main() {
 			s3JobStore,
 			dbStore,
 			cloudFrontStore,
-			emailQueue,
 			"jobs",
 			appconfig.Files.TmpDir,
 		)
