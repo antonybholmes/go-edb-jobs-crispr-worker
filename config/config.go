@@ -70,9 +70,8 @@ type AppConfig struct {
 }
 
 const (
-	Name       = "Experiments Job Server"
-	AppName    = "edb-job-server"
-	Copyright  = "Copyright (C) 2026 Antony Holmes"
+	Name       = "Experiments Job Crispr Worker"
+	AppName    = "edb-job-crispr-worker"
 	ConfigFile = "config.yaml"
 )
 
@@ -103,7 +102,7 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	ssmSettingsStore := aws.NewSSMSettingsStore(ssmJobsStore)
 
-	cfg.AWS.SQS.URLs.Jobs.Worker = ssmSettingsStore.GetAutoSetting(ctx, "/aws/sqs/urls/jobs/workers/crispr")
+	cfg.AWS.SQS.URLs.Jobs.Worker = ssmSettingsStore.GetAutoSetting(ctx, "/aws/sqs/urls/workers/crispr")
 
 	ssmSettingsStore.GetJsonSetting(ctx,
 		"/aws/s3/jobs/bucket",
@@ -131,11 +130,3 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	return &cfg
 }
-
-// func Instance() *AppConfig {
-// 	once.Do(func() {
-// 		cfg = LoadConfig()
-// 	})
-
-// 	return cfg
-// }
