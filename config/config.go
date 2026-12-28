@@ -6,7 +6,7 @@ import (
 	"os"
 
 	"github.com/antonybholmes/go-sys"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	awsauth "github.com/antonybholmes/go-web/auth/aws"
 	"github.com/antonybholmes/go-web/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
@@ -79,14 +79,14 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 	data, err := os.ReadFile(ConfigFile)
 
 	if err != nil {
-		log.Fatal().Msgf("failed to parse config file: %v", err)
+		env.Fatal().Msgf("failed to parse config file: %v", err)
 		os.Exit(1)
 	}
 
 	var cfg AppConfig
 
 	if err := yaml.Load(data, &cfg); err != nil {
-		log.Fatal().Msgf("failed to parse config file: %v", err)
+		env.Fatal().Msgf("failed to parse config file: %v", err)
 		os.Exit(1)
 	}
 
@@ -125,7 +125,7 @@ func Load(ctx context.Context, ssmClient *ssm.Client) *AppConfig {
 
 	ssmKeyStore := awsauth.NewSSMKeyStore(ssmJobsStore)
 
-	log.Debug().Msgf("Loading SSM key store: %s", ssmKeyStore.Prefix())
+	env.Debug().Msgf("Loading SSM key store: %s", ssmKeyStore.Prefix())
 
 	cfg.AWS.CloudFront.Jobs.PrivateRSAKey =
 		ssmKeyStore.GetPrivatePEM(ctx, "/cloudfront/jobs/jobs.rsa.private.pem")
