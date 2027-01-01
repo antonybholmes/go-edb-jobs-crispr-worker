@@ -92,7 +92,6 @@ func main() {
 
 	userFileDBStore := userfiles.NewUserFileDBStore(pool)
 	userS3DBStore := userfiles.NewUserS3DBStore(userFileDBStore, &appconfig.AWS.S3.Bucket)
-	dbStore := dbjobs.NewPostgresStore(userS3DBStore)
 
 	//workerDbStore := dbjobs.NewPostgresStore(dbStore)
 
@@ -101,6 +100,8 @@ func main() {
 		appconfig.AWS.CloudFront.Jobs.KeyPairID,
 		appconfig.AWS.CloudFront.Jobs.PrivateRSAKey,
 	)
+
+	dbStore := dbjobs.NewPostgresStore(userS3DBStore, cloudFrontStore)
 
 	// Define all the consumers we need for each queue
 
