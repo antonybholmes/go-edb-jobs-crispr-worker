@@ -5,7 +5,7 @@ import (
 
 	"github.com/antonybholmes/go-edb-jobs-crispr-worker/config"
 	"github.com/antonybholmes/go-edb-jobs-crispr-worker/worker"
-	dbjobs "github.com/antonybholmes/go-jobs/db"
+	jobsdb "github.com/antonybholmes/go-jobs/db"
 	"github.com/antonybholmes/go-jobs/handlers"
 
 	mailstore "github.com/antonybholmes/go-mail/store"
@@ -101,7 +101,9 @@ func main() {
 		appconfig.AWS.CloudFront.Jobs.PrivateRSAKey,
 	)
 
-	dbStore := dbjobs.NewPostgresStore(userS3DBStore, cloudFrontStore)
+	cloudFrontJobStore := awsjobs.NewCloudFrontJobStore(cloudFrontStore)
+
+	dbStore := jobsdb.NewWebJobDBStore(userS3DBStore, cloudFrontJobStore)
 
 	// Define all the consumers we need for each queue
 
